@@ -80,6 +80,11 @@ func sanitizeUTF8(traces ptrace.Traces) ptrace.Traces {
 					}
 					sanitizeAttributes(event.Attributes())
 				}
+
+				links := span.Links()
+				for m := 0; m < links.Len(); m++ {
+					sanitizeAttributes(links.At(m).Attributes())
+				}
 			}
 		}
 	}
@@ -107,6 +112,12 @@ func tracesNeedUTF8Sanitization(traces ptrace.Traces) bool {
 
 				for _, event := range span.Events().All() {
 					if !utf8.ValidString(event.Name()) || attributesNeedUTF8Sanitization(event.Attributes()) {
+						return true
+					}
+				}
+
+				for _, link := range span.Links().All() {
+					if attributesNeedUTF8Sanitization(link.Attributes()) {
 						return true
 					}
 				}
